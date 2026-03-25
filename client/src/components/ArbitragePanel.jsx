@@ -145,7 +145,7 @@ export default function ArbitragePanel({ opportunities }) {
                 <TrendingUp size={12} className="text-poly-green" />
                 <div>
                   <p className="text-poly-text font-medium">Arbitraje Overround</p>
-                  <p className="text-[9px] text-poly-muted">Suma de precios > 1 (bajo riesgo)</p>
+                  <p className="text-[9px] text-poly-muted">Suma de precios {'>'} 1 (bajo riesgo)</p>
                 </div>
               </div>
               <div className="relative">

@@ -7,10 +7,11 @@ import { fmt } from '../utils/format.js';
  * Panel para visualizar órdenes del auto-trader y manuales.
  * Muestra estado, ejecución, P&L en tiempo real.
  */
-export default function OrdersPanel() {
+export default function OrdersPanel({ markets = [] }) {
   const [orders, setOrders] = useState([]);
   const [filter, setFilter] = useState('ALL'); // ALL | PENDING | EXECUTED | CLOSED
   const [loading, setLoading] = useState(true);
+  const [closingOrder, setClosingOrder] = useState(null);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -50,6 +51,54 @@ export default function OrdersPanel() {
     if (seconds < 60) return `${seconds}s`;
     if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
     return `${Math.floor(seconds / 3600)}h`;
+  };
+
+  // Calcular P&L en tiempo real basado en precio actual del mercado
+  const calculateLivePnL = (order) => {
+    if (!order.status.includes('EXECUTED')) return null;
+
+    // Buscar el mercado correspondiente
+    const market = markets.find(m => m.id === order.marketId || m.question === order.marketQuestion);
+    if (!market || !market.tokens) return null;
+
+    // Obtener precio actual del side correspondiente
+    const token = market.tokens.find(t => 
+      t.outcome === order.side || 
+      (order.side === 'YES' && t.outcome === 'Yes') ||
+      (order.side === 'NO' && t.outcome === 'No')
+    );
+    
+    const currentPrice = token?.price || order.executedPrice;
+
+    // Calcular P&L
+    if (order.action === 'BUY') {
+      const buyValue = order.shares * order.executedPrice;
+      const currentValue = order.shares * currentPrice;
+      return currentValue - buyValue;
+    } else {
+      const sellValue = order.shares * order.executedPrice;
+      const currentValue = order.shares * currentPrice;
+      return sellValue - currentValue;
+    }
+  };
+
+  // Cerrar posición manualmente
+  const handleClosePosition = async (orderId) => {
+    if (closingOrder === orderId) return;
+    
+    try {
+      setClosingOrder(orderId);
+      await axios.post(`/api/orders/${orderId}/close`);
+      
+      // Refrescar órdenes inmediatamente
+      const res = await axios.get('/api/orders');
+      setOrders(res.data || []);
+    } catch (err) {
+      console.error('[OrdersPanel] Error closing position:', err.message);
+      alert(`Error al cerrar posición: ${err.response?.data?.error || err.message}`);
+    } finally {
+      setClosingOrder(null);
+    }
   };
 
   if (loading) {
@@ -131,6 +180,9 @@ export default function OrdersPanel() {
             const Icon = config.icon;
             const age = getAgeString(order.createdAt);
             const truncatedMarket = order.marketQuestion?.slice(0, 50) || 'Mercado desconocido';
+            const livePnL = calculateLivePnL(order);
+            const isExecuted = order.status.includes('EXECUTED');
+            const isClosing = closingOrder === order.id;
 
             return (
               <div
@@ -176,16 +228,41 @@ export default function OrdersPanel() {
                   </div>
                 </div>
 
-                {/* Footer: Age + P&L */}
+                {/* Footer: Age + P&L + Close Button */}
                 <div className="flex items-center justify-between text-[10px] pt-2 border-t border-poly-border/30">
                   <span className="text-poly-muted">
                     hace {age}
                   </span>
-                  {order.pnl !== undefined && order.pnl !== 0 && (
-                    <span className={`font-semibold ${order.pnl >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                      {order.pnl >= 0 ? '+' : ''}{fmt.usd(order.pnl)}
-                    </span>
-                  )}
+                  
+                  <div className="flex items-center gap-2">
+                    {/* P&L en tiempo real o final */}
+                    {order.status === 'CLOSED' && order.pnl !== undefined && (
+                      <span className={`font-semibold ${order.pnl >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                        {order.pnl >= 0 ? '+' : ''}{fmt.usd(order.pnl)}
+                      </span>
+                    )}
+                    
+                    {isExecuted && livePnL !== null && (
+                      <span className={`font-semibold ${livePnL >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                        {livePnL >= 0 ? '+' : ''}{fmt.usd(livePnL)} 📊
+                      </span>
+                    )}
+                    
+                    {/* Botón cerrar para órdenes ejecutadas */}
+                    {isExecuted && (
+                      <button
+                        onClick={() => handleClosePosition(order.id)}
+                        disabled={isClosing}
+                        className={`px-2 py-1 rounded text-[10px] font-semibold transition-colors ${
+                          isClosing
+                            ? 'bg-gray-500/20 text-gray-400 cursor-wait'
+                            : 'bg-poly-accent/20 text-poly-accent hover:bg-poly-accent hover:text-poly-bg'
+                        }`}
+                      >
+                        {isClosing ? '...' : 'Cerrar'}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             );

@@ -104,7 +104,7 @@ export default function App() {
 
           <div className="lg:col-span-6 flex flex-col gap-6">
             <TrendChart market={selectedMarket} priceHistory={priceHistory} />
-            <OrdersPanel />
+            <OrdersPanel markets={markets} />
           </div>
 
           <div className="lg:col-span-3 h-[600px]">

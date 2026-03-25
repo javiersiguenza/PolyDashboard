@@ -10,7 +10,8 @@ import {
   executeOrder, 
   releaseCapital, 
   getCapitalState,
-  addVirtualFunds 
+  addVirtualFunds,
+  closePosition as closePositionCapital
 } from './capitalManager.js';
 import { signTypedData, getWallet } from './polygonWallet.js';
 import { broadcast } from '../index.js';
@@ -260,8 +261,10 @@ export function closePosition(orderId, closePrice = null) {
   // Registrar en el capital manager
   const capitalState = getCapitalState();
   if (capitalState.mode === 'SIMULATION') {
-    // En simulación, devolver el capital + P&L
+    // Devolver el capital invertido + P&L
     addVirtualFunds(order.amount + pnl);
+    // Registrar en el historial
+    closePositionCapital(orderId, pnl);
   }
   
   broadcast('POSITION_CLOSED', order);

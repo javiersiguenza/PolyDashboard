@@ -113,11 +113,40 @@ router.post('/:id/execute', (req, res) => {
  * Cierra una posición abierta.
  * Body: { closePrice?: number }
  */
-router.post('/:id/close', (req, res) => {
+router.post('/:id/close', async (req, res) => {
   try {
-    const { closePrice } = req.body;
-    const order = closePosition(req.params.id, closePrice);
-    res.json(order);
+    const order = getOrder(req.params.id);
+    if (!order) {
+      return res.status(404).json({ error: 'Orden no encontrada' });
+    }
+    
+    let { closePrice } = req.body;
+    
+    // Si no se especifica precio, obtener el precio actual del mercado
+    if (!closePrice) {
+      try {
+        const { getOrderBook, parseOrderBook } = await import('../services/clobApi.js');
+        const rawBook = await getOrderBook(order.tokenId);
+        const book = parseOrderBook(rawBook);
+        
+        // Usar el precio del lado opuesto (si compramos, vendemos al bestBid)
+        closePrice = order.action === 'BUY' ? book.bestBid : book.bestAsk;
+        
+        // Fallback al midpoint si no hay bid/ask
+        if (!closePrice || closePrice <= 0) {
+          closePrice = book.midpoint;
+        }
+        
+        console.log(`[API] Precio de cierre automático para ${order.id}: ${closePrice.toFixed(4)}`);
+      } catch (err) {
+        console.error('[API] Error obteniendo precio de mercado:', err.message);
+        // Fallback al precio de ejecución
+        closePrice = order.executedPrice;
+      }
+    }
+    
+    const closedOrder = closePosition(req.params.id, closePrice);
+    res.json(closedOrder);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
