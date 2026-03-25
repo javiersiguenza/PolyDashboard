@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-poly-bg text-poly-text font-mono;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-poly-bg;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-poly-border rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-poly-muted;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-poly-surface border border-poly-border rounded-xl p-4;
+  }
+
+  .badge-green {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-900/40 text-poly-green;
+  }
+
+  .badge-red {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-900/40 text-poly-red;
+  }
+
+  .badge-yellow {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-900/40 text-poly-yellow;
+  }
+
+  .btn-primary {
+    @apply bg-poly-accent hover:bg-poly-accentDark text-poly-bg font-semibold px-4 py-2 rounded-lg transition-colors duration-150 text-sm;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent hover:bg-poly-border text-poly-muted hover:text-poly-text font-medium px-3 py-1.5 rounded-lg transition-colors duration-150 text-sm;
+  }
+
+  .input {
+    @apply bg-poly-bg border border-poly-border rounded-lg px-3 py-2 text-sm text-poly-text placeholder-poly-muted focus:outline-none focus:border-poly-accent transition-colors;
+  }
+}

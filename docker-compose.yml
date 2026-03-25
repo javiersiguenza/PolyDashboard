@@ -1,0 +1,31 @@
+services:
+  server:
+    build:
+      context: ./server
+    restart: unless-stopped
+    environment:
+      PORT: 3001
+      GAMMA_API_URL: https://gamma-api.polymarket.com
+      CLOB_API_URL: https://clob.polymarket.com
+      POLYGON_RPC_URL: ${POLYGON_RPC_URL:-https://polygon-rpc.com}
+      POLL_INTERVAL_MS: ${POLL_INTERVAL_MS:-15000}
+      # PRIVATE_KEY: ${PRIVATE_KEY}   # descomenta si quieres órdenes reales
+    expose:
+      - "3001"
+    networks:
+      - poly-net
+
+  client:
+    build:
+      context: ./client
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - server
+    networks:
+      - poly-net
+
+networks:
+  poly-net:
+    driver: bridge
