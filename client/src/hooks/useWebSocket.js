@@ -1,11 +1,9 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
 
-// En dev apunta al puerto del servidor directamente.
-// En producción (Docker/nginx) usa el mismo host/puerto que el navegador.
-const isDev = import.meta.env.DEV;
-const WS_URL = isDev
-  ? `ws://${window.location.hostname}:3001/ws`
-  : `ws://${window.location.host}/ws`;
+// Usa ruta relativa para WebSocket - funciona con proxy de Vite (dev) y nginx (prod)
+// El protocolo ws/wss se determina según el protocolo de la página (http/https)
+const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+const WS_URL = `${protocol}//${window.location.host}/ws`;
 
 export function useWebSocket(handlers = {}) {
   const wsRef = useRef(null);

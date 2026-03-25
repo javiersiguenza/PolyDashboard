@@ -4,7 +4,9 @@ import MarketList from './components/MarketList.jsx';
 import TrendChart from './components/TrendChart.jsx';
 import ArbitragePanel from './components/ArbitragePanel.jsx';
 import LimitOrderSimulator from './components/LimitOrderSimulator.jsx';
+import OrdersPanel from './components/OrdersPanel.jsx';
 import StatsBar from './components/StatsBar.jsx';
+import CapitalManager from './components/CapitalManager.jsx';
 import { useMarkets } from './hooks/useMarkets.js';
 import { useWebSocket } from './hooks/useWebSocket.js';
 import { marketsApi } from './api/polymarket.js';
@@ -87,22 +89,25 @@ export default function App() {
         <StatsBar markets={markets} opportunities={opportunities} lastScan={lastScan} />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-3 h-[600px]">
-            <MarketList
-              markets={markets}
-              loading={loading}
-              onSelect={handleSelectMarket}
-              onRefetch={refetch}
-              selectedMarket={selectedMarket}
-            />
+          <div className="lg:col-span-3 space-y-6">
+            <CapitalManager />
+            <div className="h-[400px]">
+              <MarketList
+                markets={markets}
+                loading={loading}
+                onSelect={handleSelectMarket}
+                onRefetch={refetch}
+                selectedMarket={selectedMarket}
+              />
+            </div>
           </div>
 
-          <div className="lg:col-span-5 flex flex-col gap-6">
+          <div className="lg:col-span-6 flex flex-col gap-6">
             <TrendChart market={selectedMarket} priceHistory={priceHistory} />
-            <LimitOrderSimulator market={selectedMarket} />
+            <OrdersPanel />
           </div>
 
-          <div className="lg:col-span-4 h-[600px]">
+          <div className="lg:col-span-3 h-[600px]">
             <ArbitragePanel opportunities={opportunities} />
           </div>
         </div>

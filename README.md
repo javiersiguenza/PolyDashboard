@@ -1,6 +1,6 @@
 # Polymarket Dashboard
 
-Dashboard en tiempo real para analizar mercados de predicción de [Polymarket](https://polymarket.com). Detecta oportunidades de arbitraje y scalping, visualiza tendencias de probabilidad y simula limit orders.
+Dashboard en tiempo real para analizar y **automatizar trading** en mercados de predicción de [Polymarket](https://polymarket.com). Sistema completo de gestión de capital, ejecución inteligente de órdenes y auto-trading de arbitraje.
 
 ![stack](https://img.shields.io/badge/Node.js-20-green) ![stack](https://img.shields.io/badge/React-18-blue) ![stack](https://img.shields.io/badge/Tailwind-3-cyan) ![stack](https://img.shields.io/badge/ethers.js-6-purple)
 
@@ -8,14 +8,37 @@ Dashboard en tiempo real para analizar mercados de predicción de [Polymarket](h
 
 ---
 
-## Características
+## ✨ Características
 
+### 📊 Análisis en Tiempo Real
 - **Mercados en vivo** — lista ordenada por volumen 24h con probabilidades implícitas
 - **Gráfico de tendencia** — evolución temporal de YES/NO para cualquier mercado
 - **Detector de arbitraje** — escanea overround y spreads cada 15 segundos via WebSocket
-- **Simulador de limit orders** — calcula P&L, ROI y edge sin arriesgar capital real
 - **Búsqueda global** — busca cualquier mercado activo de Polymarket por texto
-- **Persistencia** — las órdenes simuladas se guardan en localStorage
+
+### 💼 Gestión de Capital (Nuevo)
+- **Modo Simulación**: Trading virtual con $1,000 iniciales para practicar estrategias sin riesgo
+- **Modo Real**: Integración completa con Polygon blockchain y USDC real
+- **Control de Riesgos**: Límite de % máximo del capital por operación (Position Sizing)
+- **Tracking P&L**: Estadísticas completas de trades, win rate, y profit/loss acumulado
+
+### 🤖 Auto-Trading Inteligente (Nuevo)
+- **Ejecución Automática**: Detecta y ejecuta operaciones de arbitraje sin intervención manual
+- **Smart Entry**: Coloca limit orders en Best Bid/Ask para ahorrar el spread
+- **Configuración Flexible**: Define profit mínimo, capital por trade, y límites de ejecución
+- **Order Listener**: Monitorea órdenes pendientes cada 5s y ejecuta cuando el precio es favorable
+
+### 📈 Estrategias Implementadas
+- **Arbitraje de Overround**: Cuando suma de precios > 1 (profit garantizado)
+- **Spread Scalping**: Market-making aprovechando el bid-ask spread
+- **Limit Orders con Smart Entry**: Ahorra costos vs market orders
+
+### 🔒 Seguridad
+- **EIP-712 Signatures**: Firmas tipadas para órdenes en el CLOB de Polymarket
+- **Modo Simulación por Defecto**: Prueba sin riesgo antes de operar con fondos reales
+- **Validación de Capital**: Prevención de sobre-exposición automática
+
+📖 **[Documentación Completa del Sistema de Trading →](docs/CAPITAL_MANAGEMENT.md)**
 
 ---
 
@@ -24,30 +47,38 @@ Dashboard en tiempo real para analizar mercados de predicción de [Polymarket](h
 ```
 polymarket/
 ├── server/                  # Node.js + Express + WebSocket
-│   ├── index.js             # Servidor HTTP + WS en el mismo puerto
+│   ├── index.js             # Servidor HTTP + WS + inicialización de servicios
 │   ├── routes/
 │   │   ├── markets.js       # GET /api/markets, /api/markets/:id
 │   │   ├── orderbook.js     # GET /api/orderbook/:tokenId
-│   │   └── arbitrage.js     # GET /api/arbitrage/history
+│   │   ├── arbitrage.js     # GET /api/arbitrage/history
+│   │   ├── capital.js       # Gestión de capital (NEW)
+│   │   ├── orders.js        # Ejecución de órdenes (NEW)
+│   │   └── autotrade.js     # Auto-trading config (NEW)
 │   └── services/
 │       ├── gammaApi.js      # Wrapper Gamma API (mercados, precios)
 │       ├── clobApi.js       # Wrapper CLOB API (order books)
 │       ├── arbitrageScanner.js  # Scanner periódico → emite por WS
-│       └── polygonWallet.js # ethers.js v6, firma EIP-712 para Polygon
+│       ├── polygonWallet.js # ethers.js v6, firma EIP-712 para Polygon
+│       ├── capitalManager.js    # Bankroll management (NEW)
+│       ├── orderExecutor.js     # Smart Entry + order lifecycle (NEW)
+│       └── autoTrader.js        # Auto-trading engine (NEW)
 └── client/                  # React + Vite + Tailwind CSS
     └── src/
         ├── App.jsx
         ├── api/polymarket.js
         ├── hooks/
         │   ├── useWebSocket.js   # Reconexión automática
-        │   └── useMarkets.js
+        │   ├── useMarkets.js
+        │   └── useCapitalManager.js  # Capital state management (NEW)
         └── components/
             ├── Navbar.jsx
             ├── StatsBar.jsx
             ├── MarketList.jsx
             ├── TrendChart.jsx         # Recharts AreaChart
-            ├── ArbitragePanel.jsx
-            └── LimitOrderSimulator.jsx
+            ├── ArbitragePanel.jsx     # + Auto-trade controls (UPDATED)
+            ├── LimitOrderSimulator.jsx
+            └── CapitalManager.jsx     # Panel de gestión de fondos (NEW)
 ```
 
 **APIs externas:**
